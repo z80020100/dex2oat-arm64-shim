@@ -1,0 +1,60 @@
+#!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Cliff Wu <z800201002005@gmail.com>
+#
+# pre-commit hook — run this package's linters and formatters on staged files.
+#
+# The hook is tracked, but git ignores it until you point core.hooksPath here.
+# Activate once per clone:
+#
+#     git config core.hooksPath hooks
+#
+# Git runs hooks from the repo root, so the tool configs (.clang-format,
+# .clang-tidy, .yamllint, .prettierrc.yaml, .markdownlint.yaml, .editorconfig)
+# resolve automatically. A tool that is not installed is skipped, and a check
+# whose config is missing is skipped too, so the hook is safe on partial
+# checkouts.
+
+set -euo pipefail
+
+fail=0
+# run <tool> <args> — invoke the tool, or skip if it is not installed
+run() {
+  command -v "$1" >/dev/null 2>&1 || return 0
+  "$@"
+}
+staged() { git diff --cached --name-only --diff-filter=ACM -- "$@"; }
+# is_shell <path> — true for *.sh or any file with a sh/bash shebang (git hooks)
+is_shell() {
+  case "$1" in
+    *.sh) return 0 ;;
+  esac
+  [ -f "$1" ] && IFS= read -r l <"$1" 2>/dev/null && [[ $l == '#!'*sh* ]]
+}
+
+# C sources -> clang-format + clang-tidy
+while IFS= read -r f; do
+  [ -f .clang-format ] && { run clang-format --dry-run --Werror "$f" || fail=1; }
+  [ -f .clang-tidy ] && { run clang-tidy --warnings-as-errors='*' "$f" -- -std=gnu11 || fail=1; }
+done < <(staged '*.c')
+
+# Shell scripts (incl. the extensionless git hooks) -> shellcheck + shfmt
+while IFS= read -r f; do
+  is_shell "$f" || continue
+  run shellcheck "$f" || fail=1
+  run shfmt -d -i 2 -ci "$f" || fail=1
+done < <(staged)
+
+# YAML incl. the extensionless clang configs -> yamllint + prettier
+while IFS= read -r f; do
+  [ -f .yamllint ] && { run yamllint -c .yamllint "$f" || fail=1; }
+  [ -f .prettierrc.yaml ] && { run npx --no-install prettier --check "$f" || fail=1; }
+done < <(staged '*.yaml' '*.yml' '.clang-format' '.clang-tidy' '.yamllint')
+
+# Markdown -> markdownlint + prettier
+while IFS= read -r f; do
+  [ -f .markdownlint.yaml ] && { run npx --no-install markdownlint-cli2 "$f" || fail=1; }
+  [ -f .prettierrc.yaml ] && { run npx --no-install prettier --check "$f" || fail=1; }
+done < <(staged '*.md')
+
+exit "$fail"
