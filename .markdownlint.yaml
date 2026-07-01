@@ -1,0 +1,15 @@
+# markdownlint config — mirrors the Google Markdown Style Guide
+# (github.com/google/styleguide docguide/style.md). AOSP has no separate
+# markdown standard and follows Google's. Lint with: npx markdownlint-cli2 <file>
+default: true
+
+# Line length: owned by Prettier, not linted here (standard Prettier +
+# markdownlint split). Google's 80-char rule is English-oriented and cannot be
+# hard-wrapped onto the CJK DESIGN.md, so it is not enforced as a lint.
+MD013: false
+
+# Google: ATX-style headings only ("= or - underlines can be annoying").
+MD003:
+  style: atx
+
+# MD033 (inline HTML) stays enabled — Google discourages HTML for portability.
