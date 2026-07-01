@@ -1,0 +1,13 @@
+# AOSP C/C++ style (Google-based), mirrored from platform bionic/.clang-format.
+# Format with: clang-format -i --style=file dex2oat_shim.c
+BasedOnStyle: Google
+Standard: Cpp11
+AllowShortFunctionsOnASingleLine: Inline
+ColumnLimit: 100
+CommentPragmas: NOLINT:.*
+DerivePointerAlignment: false
+IncludeBlocks: Preserve
+IndentWidth: 2
+PointerAlignment: Left
+TabWidth: 2
+UseTab: Never
