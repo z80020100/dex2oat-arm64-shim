@@ -7,3 +7,7 @@ end_of_line = lf
 insert_final_newline = true
 indent_style = space
 indent_size = 2
+
+# Shell: indent case-statement bodies (Google Shell Style Guide). shfmt-specific.
+[*.sh]
+switch_case_indent = true
