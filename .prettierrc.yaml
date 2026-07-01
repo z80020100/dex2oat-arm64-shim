@@ -1,0 +1,11 @@
+# Prettier config — YAML and Markdown. Format with prettier --write on the
+# changed file(s); the pre-commit hook runs prettier --check on staged files.
+singleQuote: true
+
+overrides:
+  - files:
+      - '.clang-format'
+      - '.clang-tidy'
+      - '.yamllint'
+    options:
+      parser: yaml
