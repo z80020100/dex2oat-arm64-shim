@@ -1,0 +1,5 @@
+# AOSP C/C++ lint checks, mirrored from platform build/soong/cc/config/tidy.go
+# (TidyDefaultGlobalChecks — the tree-wide default Soong applies to platform code;
+#  a package at the AOSP tree root resolves to this set via TidyChecksForDir).
+# Lint with: clang-tidy dex2oat_shim.c -- -std=gnu11
+Checks: '-*,clang-diagnostic-unused-command-line-argument,google*,misc-macro-parentheses,performance*,-google-readability*,-google-runtime-references'
