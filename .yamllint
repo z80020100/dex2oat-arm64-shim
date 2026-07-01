@@ -1,0 +1,16 @@
+# yamllint config — checks YAML files, including the extensionless clang configs.
+# Lint with: yamllint .
+extends: default
+
+yaml-files:
+  - '*.yaml'
+  - '*.yml'
+  - '.yamllint'
+  - '.clang-format'
+  - '.clang-tidy'
+
+rules:
+  # .clang-tidy's long Checks: value is one line by necessity — do not flag it.
+  line-length: disable
+  # These config files intentionally omit the `---` document-start marker.
+  document-start: disable
