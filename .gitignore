@@ -1,0 +1,3 @@
+# Build artifacts produced by build.sh / enable.sh (compiled in the container).
+libdex2oat_shim.so
+*.o
