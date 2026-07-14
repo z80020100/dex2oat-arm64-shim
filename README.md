@@ -83,19 +83,21 @@ should apply if they ignore `MAP_32BIT` as well — this is untested.
 | Box64                     | Untested |
 | FEX                       | Untested |
 
-Only Android 11 is verified. Nearby releases use the same ART internals and
-should behave the same but are untested.
+Android 11 and Android 15 are verified. Nearby releases use the same ART
+internals and should behave the same but are untested.
 
-| AOSP version | Status   |
-| ------------ | -------- |
-| Android 10   | Untested |
-| Android 11   | Tested   |
-| Android 12   | Untested |
-| Android 13   | Untested |
+| Tag                | Version    | Status   |
+| ------------------ | ---------- | -------- |
+| android-11.0.0_r39 | Android 11 | Tested   |
+| —                  | Android 12 | Untested |
+| —                  | Android 13 | Untested |
+| —                  | Android 14 | Untested |
+| android-15.0.0_r36 | Android 15 | Tested   |
 
 On Android 12+ ART ships as an updatable Mainline module. If your tree does not
 build the host `dex2oat` from source then the `dex2oat dex2oatd` build step in
-`enable.sh` may need adjusting.
+`enable.sh` may need adjusting. On newer trees where host tools install under
+`out/host` instead of `out/soong/host` the scripts fall back automatically.
 
 ## See also
 
