@@ -20,8 +20,9 @@
 #     (Rosetta/QEMU/Box64/FEX)                    host dex2oat binaries, and
 #                                                 wraps them with LD_PRELOAD
 #
-# No AOSP source is modified -- only files under $OUT_DIR/soong/host/.../bin are
-# touched. Requires a C compiler ($CC, default gcc) in the build environment.
+# No AOSP source is modified -- only files under the host tool bin dir
+# ($OUT_DIR/soong/host/.../bin, or out/host/.../bin on newer AOSP) are touched.
+# Requires a C compiler ($CC, default gcc) in the build environment.
 #
 # Overrides:
 #   DEX2OAT_SHIM_DISABLE=1  skip wrapping entirely (dex2oat may crash under emu)
@@ -137,6 +138,12 @@ say "building host dex2oat (soong_ui) ..."
 # --- 6. wrap each host dex2oat binary ----------------------------------------
 BIN_DIR="${OUT_DIR:-out}/soong/host/linux-x86/bin"
 case "$BIN_DIR" in /*) ;; *) BIN_DIR="$ANDROID_BUILD_TOP/$BIN_DIR" ;; esac
+if [ ! -d "$BIN_DIR" ]; then
+  # Newer AOSP (e.g. Android 15) installs host tools directly under out/host instead
+  # of out/soong/host -- fall back without disturbing the original path.
+  BIN_DIR="${OUT_DIR:-out}/host/linux-x86/bin"
+  case "$BIN_DIR" in /*) ;; *) BIN_DIR="$ANDROID_BUILD_TOP/$BIN_DIR" ;; esac
+fi
 [ -d "$BIN_DIR" ] || {
   say "ERROR: host bin dir not found: $BIN_DIR"
   exit 1
