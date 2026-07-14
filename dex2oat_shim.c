@@ -150,11 +150,15 @@ void* mmap(void* addr, size_t len, int prot, int flags, int fd, off_t off) {
     return real_mmap(addr, len, prot, flags, fd, off);
   }
 
-  /* Don't touch: already fixed, or huge, or > 1GB (likely shouldn't be low). */
+  /* Don't touch: already fixed. */
   if (addr != NULL && (flags & (MAP_FIXED | MAP_FIXED_NOREPLACE))) {
     return real_mmap(addr, len, prot, flags, fd, off);
   }
-  if (len >= 0x40000000UL) { /* > 1GB, leave alone */
+  /* >= 1GB without MAP_32BIT: leave alone — such a huge mapping likely
+   * shouldn't be low. MAP_32BIT is a hard low-4GB contract regardless of
+   * size — ART's region space reaches ~1GB at -Xmx512m (app/system_server
+   * dexpreopt) — and falls through to the want_low placement below. */
+  if (len >= 0x40000000UL && (flags & MAP_32BIT) == 0) {
     return real_mmap(addr, len, prot, flags & ~MAP_32BIT, fd, off);
   }
 
