@@ -10,8 +10,9 @@
 #     ./dex2oat-arm64-shim/disable.sh
 #
 # Safe to run repeatedly and safe when nothing is wrapped (it reports zero). It
-# does not delete libdex2oat_shim.so -- only the wrappers under
-# $OUT_DIR/soong/host/.../bin are touched.
+# does not delete libdex2oat_shim.so -- only the wrappers under the host tool
+# bin dir ($OUT_DIR/soong/host/.../bin, or out/host/.../bin on newer AOSP) are
+# touched.
 
 set -euo pipefail
 shopt -s nullglob
@@ -23,6 +24,12 @@ say() { printf 'dex2oat-shim: %s\n' "$*" >&2; }
 
 BIN_DIR="${OUT_DIR:-out}/soong/host/linux-x86/bin"
 case "$BIN_DIR" in /*) ;; *) BIN_DIR="$ANDROID_BUILD_TOP/$BIN_DIR" ;; esac
+if [ ! -d "$BIN_DIR" ]; then
+  # Newer AOSP (e.g. Android 15) installs host tools directly under out/host instead
+  # of out/soong/host -- fall back without disturbing the original path.
+  BIN_DIR="${OUT_DIR:-out}/host/linux-x86/bin"
+  case "$BIN_DIR" in /*) ;; *) BIN_DIR="$ANDROID_BUILD_TOP/$BIN_DIR" ;; esac
+fi
 [ -d "$BIN_DIR" ] || {
   say "host bin dir not found: $BIN_DIR -- nothing to unwrap."
   exit 0
