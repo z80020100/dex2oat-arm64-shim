@@ -90,6 +90,7 @@ need_shim() {
   cat >"$probe_c" <<'PROBE'
 #include <sys/mman.h>
 #include <stdint.h>
+#include <stddef.h> /* for NULL */
 #ifndef MAP_32BIT
 #define MAP_32BIT 0x40
 #endif
