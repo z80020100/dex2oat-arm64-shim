@@ -83,12 +83,12 @@ need_shim() {
   case "${DEX2OAT_SHIM_FORCE:-}" in
     1 | true | yes) return 0 ;;
   esac
-  local tmpd probe_bin probe_err ec line
-  tmpd="$(mktemp -d)"
-  probe_bin="$tmpd/map32_probe"
-  probe_err="$tmpd/map32_probe.err"
+  local probe_bin probe_log ec line
+  probe_bin="$DIR/map32_probe"
+  # probe compile log kept for later debugging
+  probe_log="$DIR/map32_probe.compile.log"
   ec=0 # default: shim needed (probe says ignored, or the probe failed to build)
-  if "$CC" -O0 -o "$probe_bin" "$DIR/map32_probe.c" 2>"$probe_err"; then
+  if "$CC" -O0 -o "$probe_bin" "$DIR/map32_probe.c" 2>"$probe_log"; then
     # probe exit 0 = MAP_32BIT honored (native) -> not needed;
     # non-zero = ignored (emulated) -> needed
     if "$probe_bin"; then
@@ -99,9 +99,8 @@ need_shim() {
     fi
   else
     say "WARN: MAP_32BIT probe failed to compile; assuming the shim IS needed."
-    while IFS= read -r line; do say "  $line"; done <"$probe_err"
+    while IFS= read -r line; do say "  $line"; done <"$probe_log"
   fi
-  rm -rf "$tmpd"
   return "$ec"
 }
 
