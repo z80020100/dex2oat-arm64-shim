@@ -1,3 +1,5 @@
 # Build artifacts produced by build.sh / enable.sh (compiled in the container).
 libdex2oat_shim.so
+map32_probe
+map32_probe.compile.log
 *.o
