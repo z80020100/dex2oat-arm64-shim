@@ -106,8 +106,14 @@ int main(void) {
 PROBE
   ec=0 # default: shim needed (probe says ignored, or the probe failed to build)
   if "$CC" -O0 -o "$probe_bin" "$probe_c" 2>"$probe_err"; then
-    # probe exit 0 = honored (native) -> not needed; non-zero -> needed
-    if "$probe_bin"; then ec=1; fi
+    # probe exit 0 = MAP_32BIT honored (native) -> not needed;
+    # non-zero = ignored (emulated) -> needed
+    if "$probe_bin"; then
+      say "probe ran: MAP_32BIT honored (mapped below 4GB)."
+      ec=1
+    else
+      say "probe ran: MAP_32BIT ignored (mapped above 4GB)."
+    fi
   else
     say "WARN: MAP_32BIT probe failed to compile; assuming the shim IS needed."
     while IFS= read -r line; do say "  $line"; done <"$probe_err"
